@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hearty – Heart Disease Risk Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#106EBE;
+  --mint:#0FFCBE;
+  --navy:#07111E;
+  --navy2:#0B1929;
+  --glass:rgba(255,255,255,0.05);
+  --glass-border:rgba(255,255,255,0.1);
+  --text:#FFFFFF;
+  --text-muted:rgba(255,255,255,0.55);
+  --font-display:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--navy);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* NAVBAR */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:20px 0;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+#navbar.scrolled{
+  padding:12px 0;
+  background:rgba(7,17,30,0.75);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--glass-border);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+#navbar.hidden{transform:translateY(-100%)}
+.nav-inner{
+  max-width:1200px;margin:0 auto;
+  padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;
+  transition:transform 0.3s;
+}
+.nav-logo:hover{transform:scale(1.03)}
+.logo-heart{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--blue),var(--mint));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  animation:heartbeat 2s ease-in-out infinite;
+}
+.logo-heart svg{width:18px;height:18px;fill:white}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}}
+.logo-text{
+  font-family:var(--font-display);
+  font-weight:700;font-size:1.3rem;
+  background:linear-gradient(135deg,#fff,var(--mint));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-link{
+  font-family:var(--font-body);font-size:0.92rem;font-weight:500;
+  color:var(--text-muted);text-decoration:none;
+  position:relative;padding:4px 0;
+  transition:color 0.3s;
+}
+.nav-link::after{
+  content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--mint));
+  border-radius:2px;transition:width 0.3s;
+}
+.nav-link:hover{color:var(--text)}
+.nav-link:hover::after,.nav-link.active::after{width:100%}
+.nav-link.active{color:var(--mint)}
+.nav-cta{
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  color:white;border:none;
+  padding:10px 22px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.9rem;font-weight:600;
+  cursor:pointer;transition:all 0.3s;
+  box-shadow:0 0 20px rgba(16,110,190,0.4);
+  text-decoration:none;display:inline-block;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(15,252,190,0.3)}
+
+/* MOBILE NAV */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;border:none;background:none}
+.hamburger span{display:block;width:22px;height:2px;background:white;border-radius:2px;transition:all 0.3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+.mobile-menu{
+  display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;
+  background:rgba(7,17,30,0.95);backdrop-filter:blur(24px);
+  flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  opacity:0;transition:opacity 0.3s;
+}
+.mobile-menu.open{opacity:1}
+.mobile-menu .nav-link{font-size:1.5rem;color:white}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  position:relative;
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(16,110,190,0.3) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(15,252,190,0.15) 0%,transparent 50%),
+             radial-gradient(ellipse at 60% 80%,rgba(16,110,190,0.15) 0%,transparent 50%),
+             linear-gradient(180deg,#07111E 0%,#0B1929 100%);
+}
+.hero-grain{
+  position:absolute;inset:0;opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-orb1{
+  position:absolute;top:-100px;right:-100px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(15,252,190,0.08) 0%,transparent 70%);
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.hero-orb2{
+  position:absolute;bottom:-150px;left:-150px;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,110,190,0.15) 0%,transparent 70%);
+  animation:orbFloat 10s ease-in-out infinite reverse;
+}
+@keyframes orbFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-30px)}}
+.hero-content{
+  max-width:1200px;margin:0 auto;padding:0 2rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+  position:relative;z-index:2;width:100%;padding-top:100px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(15,252,190,0.08);border:1px solid rgba(15,252,190,0.2);
+  padding:6px 16px;border-radius:50px;
+  font-size:0.8rem;font-weight:500;color:var(--mint);
+  margin-bottom:1.5rem;
+}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.hero-h1{
+  font-family:var(--font-display);
+  font-size:clamp(2.4rem,4vw,3.6rem);font-weight:800;
+  line-height:1.1;letter-spacing:-0.02em;
+  margin-bottom:1.25rem;
+}
+.hero-h1 span{
+  background:linear-gradient(135deg,var(--mint),#00d4ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--text-muted);
+  line-height:1.7;margin-bottom:2rem;max-width:480px;
+}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  color:white;border:none;padding:14px 28px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:all 0.3s;
+  box-shadow:0 0 30px rgba(16,110,190,0.4);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(15,252,190,0.3)}
+.btn-secondary{
+  background:var(--glass);border:1px solid var(--glass-border);
+  color:white;padding:14px 28px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.95rem;font-weight:500;
+  cursor:pointer;transition:all 0.3s;backdrop-filter:blur(10px);
+}
+.btn-secondary:hover{background:rgba(255,255,255,0.1);transform:translateY(-2px)}
+
+/* HERO DASHBOARD */
+.hero-dashboard{
+  position:relative;
+  display:flex;flex-direction:column;gap:1rem;
+}
+.dash-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px;padding:1.25rem 1.5rem;
+  backdrop-filter:blur(20px);
+  transition:transform 0.3s;
+}
+.dash-card:hover{transform:translateY(-3px)}
+.dash-main{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1rem;
+}
+.dash-label{font-size:0.8rem;color:var(--text-muted);font-weight:500;margin-bottom:4px}
+.dash-value{font-family:var(--font-display);font-size:2.2rem;font-weight:700}
+.dash-value.risk{
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.risk-bar{height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;margin-top:8px}
+.risk-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#22d3ee,#f59e0b,#ef4444);width:0%;transition:width 2s ease}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.dash-mini{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);
+  border-radius:14px;padding:1rem;
+}
+.dash-mini-val{font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-top:4px}
+.dash-mini-val.mint{color:var(--mint)}
+.dash-mini-val.blue{color:#60a5fa}
+.ai-status{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(15,252,190,0.06);border:1px solid rgba(15,252,190,0.12);
+  border-radius:14px;padding:1rem;
+}
+.ai-dot{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--mint));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  animation:aiPulse 2s ease-in-out infinite;
+}
+@keyframes aiPulse{0%,100%{box-shadow:0 0 0 0 rgba(15,252,190,0.3)}50%{box-shadow:0 0 0 8px rgba(15,252,190,0)}}
+.ai-dot svg{width:14px;height:14px;fill:white}
+.ai-label{font-size:0.8rem;color:var(--text-muted)}
+.ai-val{font-size:0.9rem;font-weight:600;color:var(--mint)}
+.float-1{animation:float1 6s ease-in-out infinite}
+.float-2{animation:float2 5s ease-in-out infinite 1s}
+.float-3{animation:float3 7s ease-in-out infinite 0.5s}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes float3{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* CURVED LOOP */
+#loop-section{
+  padding:0;overflow:hidden;
+  background:transparent;
+  position:relative;
+}
+.ticker-wrapper{
+  background:rgba(255,255,255,0.02);
+  border-top:1px solid rgba(255,255,255,0.06);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:1.5rem 0;overflow:hidden;
+  position:relative;
+}
+.ticker-track{
+  display:flex;gap:0;width:max-content;
+  animation:tickerScroll 25s linear infinite;
+  cursor:grab;
+}
+.ticker-track:active{cursor:grabbing;animation-play-state:paused}
+.ticker-item{
+  font-family:var(--font-display);
+  font-size:1.1rem;font-weight:700;
+  color:var(--mint);letter-spacing:0.15em;text-transform:uppercase;
+  white-space:nowrap;padding:0 2rem;
+  display:flex;align-items:center;gap:2rem;
+}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION COMMON */
+section{padding:6rem 0}
+.section-inner{max-width:1200px;margin:0 auto;padding:0 2rem}
+.section-tag{
+  font-size:0.78rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--mint);margin-bottom:1rem;display:block;
+}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,3.5vw,2.8rem);font-weight:700;
+  line-height:1.15;letter-spacing:-0.02em;margin-bottom:1rem;
+}
+.section-sub{
+  font-size:1rem;color:var(--text-muted);line-height:1.7;max-width:520px;
+}
+
+/* HOW IT WORKS */
+#how-it-works{background:linear-gradient(180deg,transparent,rgba(16,110,190,0.04),transparent)}
+.steps-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;
+}
+.step-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:24px;padding:2rem;
+  position:relative;overflow:hidden;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+  cursor:default;
+}
+.step-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(16,110,190,0.1),transparent 60%);
+  opacity:0;transition:opacity 0.4s;
+}
+.step-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(16,110,190,0.3);
+  box-shadow:0 20px 60px rgba(16,110,190,0.15);
+}
+.step-card:hover::before{opacity:1}
+.step-num{
+  font-family:var(--font-display);
+  font-size:0.75rem;font-weight:700;letter-spacing:0.1em;
+  color:var(--mint);margin-bottom:1rem;display:block;
+}
+.step-icon{
+  font-size:2rem;margin-bottom:1rem;display:block;
+}
+.step-title{
+  font-family:var(--font-display);
+  font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;
+}
+.step-desc{font-size:0.9rem;color:var(--text-muted);line-height:1.6}
+
+/* WHY HEARTY */
+#features{background:var(--navy)}
+.features-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:3rem;
+}
+.feature-card{
+  background:rgba(255,255,255,0.025);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:20px;padding:1.75rem;
+  transition:all 0.3s;display:flex;gap:1rem;align-items:flex-start;
+}
+.feature-card:hover{
+  background:rgba(255,255,255,0.05);
+  border-color:rgba(15,252,190,0.15);
+  transform:translateY(-3px);
+}
+.feature-icon-wrap{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(16,110,190,0.3),rgba(15,252,190,0.1));
+  border:1px solid rgba(16,110,190,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.feature-title{font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:0.4rem}
+.feature-desc{font-size:0.85rem;color:var(--text-muted);line-height:1.6}
+
+/* RESULTS */
+#results{background:linear-gradient(180deg,transparent,rgba(16,110,190,0.05),transparent)}
+.results-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;
+}
+.results-text .section-sub{max-width:400px}
+.result-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:28px;padding:2rem;
+  backdrop-filter:blur(20px);
+}
+.result-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.result-score-wrap{text-align:center}
+.result-score-label{font-size:0.75rem;color:var(--text-muted);font-weight:500}
+.result-score{
+  font-family:var(--font-display);font-size:3rem;font-weight:800;
+  background:linear-gradient(135deg,#f59e0b,#ef4444);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.result-badge{
+  background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2);
+  color:#fca5a5;padding:6px 14px;border-radius:50px;
+  font-size:0.8rem;font-weight:600;
+}
+.result-divider{height:1px;background:rgba(255,255,255,0.07);margin:1rem 0}
+.result-section-label{font-size:0.75rem;color:var(--text-muted);font-weight:500;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.08em}
+.contrib-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem}
+.contrib-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.03);border-radius:10px;padding:8px 12px;
+}
+.contrib-name{font-size:0.85rem;font-weight:500}
+.contrib-bar-wrap{flex:1;margin:0 1rem;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.contrib-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),#f59e0b)}
+.rec-list{display:flex;flex-direction:column;gap:0.5rem}
+.rec-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.85rem;color:var(--text-muted);
+}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);flex-shrink:0}
+
+/* ABOUT AI */
+#about-ai{background:var(--navy2)}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.ai-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+.ai-stat{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:18px;padding:1.5rem;text-align:center;
+}
+.ai-stat-num{
+  font-family:var(--font-display);font-size:1.8rem;font-weight:800;
+  background:linear-gradient(135deg,var(--blue),var(--mint));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;margin-bottom:0.25rem;
+}
+.ai-stat-label{font-size:0.8rem;color:var(--text-muted);font-weight:500}
+.ai-visual{
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  border-radius:24px;padding:2rem;
+  position:relative;overflow:hidden;
+}
+.ai-visual::before{
+  content:'';position:absolute;top:-50%;right:-50%;
+  width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle,rgba(15,252,190,0.06),transparent 70%);
+}
+.ai-graph{height:120px;position:relative;display:flex;align-items:flex-end;gap:6px;margin-top:1rem}
+.ai-bar{
+  flex:1;border-radius:6px 6px 0 0;
+  background:linear-gradient(180deg,rgba(16,110,190,0.8),rgba(16,110,190,0.2));
+  transition:height 1s ease;
+}
+.ai-bar:nth-child(even){background:linear-gradient(180deg,rgba(15,252,190,0.6),rgba(15,252,190,0.1))}
+.ai-model-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(16,110,190,0.1);border:1px solid rgba(16,110,190,0.2);
+  padding:5px 12px;border-radius:50px;
+  font-size:0.78rem;color:#60a5fa;font-weight:500;margin-top:0.75rem;
+}
+
+/* CTA */
+#cta{
+  text-align:center;
+  background:radial-gradient(ellipse at center,rgba(16,110,190,0.15) 0%,transparent 70%);
+  position:relative;overflow:hidden;
+}
+#cta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center top,rgba(15,252,190,0.05) 0%,transparent 50%);
+}
+.cta-inner{position:relative;z-index:1}
+.cta-h2{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,4vw,3rem);font-weight:800;
+  letter-spacing:-0.02em;margin-bottom:1.5rem;
+}
+.cta-h2 span{
+  background:linear-gradient(135deg,var(--mint),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cta-sub{font-size:1rem;color:var(--text-muted);margin-bottom:2.5rem}
+
+/* FOOTER */
+footer{
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:2.5rem 0;
+  background:rgba(0,0,0,0.2);
+}
+.footer-inner{
+  max-width:1200px;margin:0 auto;padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-links{display:flex;gap:1.5rem}
+.footer-link{font-size:0.85rem;color:var(--text-muted);text-decoration:none;transition:color 0.2s}
+.footer-link:hover{color:var(--mint)}
+.footer-disclaimer{font-size:0.75rem;color:rgba(255,255,255,0.3);max-width:500px;line-height:1.5;margin-top:0.75rem;width:100%}
+
+/* ANIMATIONS */
+.reveal{opacity:0;transform:translateY(30px);transition:all 0.7s cubic-bezier(0.4,0,0.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+.reveal-delay-4{transition-delay:0.4s}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .mobile-menu{display:flex}
+  .hero-content{grid-template-columns:1fr;gap:3rem;text-align:center}
+  .hero-sub{margin:0 auto 2rem}
+  .hero-btns{justify-content:center}
+  .steps-grid{grid-template-columns:1fr}
+  .features-grid{grid-template-columns:1fr}
+  .results-inner{grid-template-columns:1fr}
+  .ai-grid{grid-template-columns:1fr}
+  .ai-stats{grid-template-columns:1fr 1fr}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+  .dash-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ══════════════════════════════════════════════════
+   ASSESSMENT WIZARD MODAL
+══════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(7,17,30,0.92);
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s cubic-bezier(0.4,0,0.2,1);
+  padding:1rem;overflow-y:auto;
+}
+.modal-overlay.active{opacity:1;pointer-events:all}
+
+.modal-card{
+  background:linear-gradient(145deg,rgba(11,25,41,0.98),rgba(7,17,30,0.98));
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:28px;
+  width:100%;max-width:620px;
+  box-shadow:0 40px 120px rgba(0,0,0,0.6),0 0 0 1px rgba(15,252,190,0.04);
+  overflow:hidden;position:relative;
+  transform:translateY(24px);
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-overlay.active .modal-card{transform:translateY(0)}
+
+.modal-header{
+  padding:1.75rem 2rem 1.25rem;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-family:var(--font-display);font-size:1.25rem;font-weight:700}
+.modal-close{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.6);
+  cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.modal-close:hover{background:rgba(255,255,255,0.12);color:white}
+
+/* Progress bar */
+.wizard-progress{padding:1.25rem 2rem 0}
+.progress-steps{display:flex;gap:0.5rem;margin-bottom:0.75rem}
+.progress-step{
+  flex:1;height:4px;border-radius:2px;
+  background:rgba(255,255,255,0.1);
+  transition:background 0.4s;
+}
+.progress-step.done{background:var(--mint)}
+.progress-step.active{background:linear-gradient(90deg,var(--blue),var(--mint));animation:progressPulse 2s ease-in-out infinite}
+@keyframes progressPulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.progress-label{font-size:0.78rem;color:var(--text-muted)}
+.progress-label strong{color:var(--mint)}
+
+/* Steps */
+.modal-body{padding:1.5rem 2rem 2rem}
+.wizard-step{display:none}
+.wizard-step.active{display:block}
+
+.step-heading{
+  font-family:var(--font-display);font-size:1rem;font-weight:600;
+  margin-bottom:0.25rem;color:white;
+}
+.step-subheading{font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.5}
+
+/* Form fields */
+.field-grid{display:grid;gap:1rem}
+.field-grid-2{grid-template-columns:1fr 1fr}
+.field-wrap{display:flex;flex-direction:column;gap:0.4rem}
+.field-label{
+  font-size:0.8rem;font-weight:600;color:rgba(255,255,255,0.7);
+  display:flex;align-items:center;gap:6px;
+}
+.field-label .info-tip{
+  width:14px;height:14px;border-radius:50%;
+  background:rgba(15,252,190,0.15);border:1px solid rgba(15,252,190,0.3);
+  color:var(--mint);font-size:0.65rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+  cursor:help;flex-shrink:0;
+}
+.field-input,
+.field-select{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:11px 14px;
+  color:white;
+  font-family:var(--font-body);font-size:0.92rem;
+  outline:none;
+  transition:border-color 0.25s,box-shadow 0.25s,background 0.25s;
+  width:100%;
+}
+.field-input:focus,.field-select:focus{
+  border-color:rgba(15,252,190,0.5);
+  box-shadow:0 0 0 3px rgba(15,252,190,0.08);
+  background:rgba(255,255,255,0.06);
+}
+.field-input.error,.field-select.error{
+  border-color:rgba(239,68,68,0.6);
+  box-shadow:0 0 0 3px rgba(239,68,68,0.08);
+}
+.field-input.valid,.field-select.valid{border-color:rgba(15,252,190,0.4)}
+.field-select option{background:#0B1929;color:white}
+.field-error{font-size:0.75rem;color:#f87171;display:none}
+.field-error.visible{display:block}
+.field-hint{font-size:0.75rem;color:var(--text-muted)}
+
+/* Radio pill group */
+.radio-group{display:flex;gap:0.5rem;flex-wrap:wrap}
+.radio-pill{
+  flex:1;min-width:80px;
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;padding:10px 8px;
+  background:rgba(255,255,255,0.03);
+  cursor:pointer;text-align:center;
+  transition:all 0.2s;font-size:0.83rem;
+  color:var(--text-muted);
+  user-select:none;
+}
+.radio-pill:hover{border-color:rgba(15,252,190,0.3);color:white}
+.radio-pill.selected{
+  background:rgba(15,252,190,0.1);
+  border-color:rgba(15,252,190,0.5);
+  color:var(--mint);font-weight:600;
+}
+.radio-pill input{display:none}
+
+/* Navigation buttons */
+.wizard-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:1.75rem;gap:1rem;
+}
+.btn-back{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  color:rgba(255,255,255,0.7);padding:11px 22px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.9rem;font-weight:500;
+  cursor:pointer;transition:all 0.25s;
+}
+.btn-back:hover{background:rgba(255,255,255,0.1);color:white}
+.btn-back:disabled{opacity:0.3;pointer-events:none}
+.btn-next{
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  color:white;border:none;padding:11px 28px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.9rem;font-weight:600;
+  cursor:pointer;transition:all 0.3s;
+  box-shadow:0 0 20px rgba(16,110,190,0.3);
+  display:flex;align-items:center;gap:8px;
+}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(15,252,190,0.25)}
+.btn-next:disabled{opacity:0.5;pointer-events:none;transform:none}
+
+/* Loading state */
+.analyzing-overlay{
+  position:absolute;inset:0;z-index:10;
+  background:rgba(7,17,30,0.96);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.5rem;border-radius:28px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.analyzing-overlay.active{opacity:1;pointer-events:all}
+.analyzing-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(16,110,190,0.2),rgba(15,252,190,0.1));
+  border:2px solid rgba(15,252,190,0.3);
+  display:flex;align-items:center;justify-content:center;
+  animation:analyzePulse 1.5s ease-in-out infinite;
+}
+@keyframes analyzePulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(15,252,190,0.3);transform:scale(1)}
+  50%{box-shadow:0 0 0 16px rgba(15,252,190,0);transform:scale(1.05)}
+}
+.analyzing-icon svg{width:32px;height:32px;fill:var(--mint)}
+.analyzing-title{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:white}
+.analyzing-status{font-size:0.9rem;color:var(--mint);min-height:1.3em;text-align:center}
+.analyzing-steps{display:flex;flex-direction:column;gap:0.5rem;width:100%;max-width:300px}
+.analyzing-step-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.82rem;color:var(--text-muted);
+  padding:8px 14px;border-radius:10px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.04);
+  transition:all 0.4s;
+}
+.analyzing-step-item.done{color:var(--mint);border-color:rgba(15,252,190,0.2);background:rgba(15,252,190,0.05)}
+.analyzing-step-item .step-icon-sm{width:18px;height:18px;flex-shrink:0;font-size:0.9rem}
+
+/* API error banner inside modal */
+.api-error-banner{
+  background:rgba(239,68,68,0.08);
+  border:1px solid rgba(239,68,68,0.25);
+  border-radius:12px;padding:12px 16px;
+  font-size:0.85rem;color:#fca5a5;
+  display:none;margin-bottom:1rem;
+  line-height:1.5;
+}
+.api-error-banner.visible{display:block}
+
+/* ══════════════════════════════════════════════════
+   LIVE RESULTS SECTION  (replaces #results cards)
+══════════════════════════════════════════════════ */
+#live-results{
+  display:none;
+  padding:2rem 0;
+}
+#live-results.active{display:block}
+
+.live-result-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:28px;padding:2rem;
+  backdrop-filter:blur(20px);
+  animation:slideUp 0.6s cubic-bezier(0.4,0,0.2,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+.live-result-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;
+}
+.live-risk-score-wrap{text-align:center}
+.live-risk-score-label{font-size:0.75rem;color:var(--text-muted);font-weight:500;margin-bottom:4px}
+.live-risk-score{
+  font-family:var(--font-display);font-size:3.5rem;font-weight:800;
+  line-height:1;
+}
+.live-risk-score.low{background:linear-gradient(135deg,var(--mint),#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.live-risk-score.moderate{background:linear-gradient(135deg,#f59e0b,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.live-risk-score.high{background:linear-gradient(135deg,#f59e0b,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.live-risk-badge{
+  padding:8px 18px;border-radius:50px;font-size:0.85rem;font-weight:600;
+}
+.live-risk-badge.low{background:rgba(15,252,190,0.12);border:1px solid rgba(15,252,190,0.3);color:var(--mint)}
+.live-risk-badge.moderate{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fbbf24}
+.live-risk-badge.high{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+
+.live-divider{height:1px;background:rgba(255,255,255,0.07);margin:1.25rem 0}
+.live-section-label{
+  font-size:0.75rem;color:var(--text-muted);font-weight:600;
+  text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.85rem;
+}
+.live-message{
+  font-size:0.95rem;color:rgba(255,255,255,0.8);
+  line-height:1.6;margin-bottom:1.25rem;
+  padding:1rem 1.25rem;
+  background:rgba(255,255,255,0.03);border-radius:12px;
+  border-left:3px solid var(--mint);
+}
+.live-contrib-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.25rem}
+.live-contrib-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 13px;
+  animation:fadeIn 0.5s ease both;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.live-contrib-name{font-size:0.85rem;font-weight:600;min-width:130px}
+.live-contrib-bar-wrap{flex:1;margin:0 1rem;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.live-contrib-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),#f59e0b);width:0%;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+.live-contrib-status{font-size:0.78rem;color:var(--text-muted);text-align:right;min-width:80px}
+.live-rec-list{display:flex;flex-direction:column;gap:0.6rem}
+.live-rec-item{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:0.87rem;color:rgba(255,255,255,0.75);
+  line-height:1.5;
+  animation:fadeIn 0.5s ease both;
+}
+.live-rec-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--mint);
+  flex-shrink:0;margin-top:5px;
+}
+.reset-btn{
+  margin-top:1.75rem;text-align:center;
+}
+.btn-reset{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  color:rgba(255,255,255,0.7);padding:11px 26px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.9rem;font-weight:500;
+  cursor:pointer;transition:all 0.25s;
+}
+.btn-reset:hover{background:rgba(255,255,255,0.1);color:white;transform:translateY(-1px)}
+
+@media(max-width:600px){
+  .modal-card{border-radius:20px}
+  .modal-header,.modal-body,.wizard-progress{padding-left:1.25rem;padding-right:1.25rem}
+  .field-grid-2{grid-template-columns:1fr}
+  .live-contrib-name{min-width:90px}
+  .live-contrib-bar-wrap{margin:0 0.5rem}
+  .live-contrib-status{min-width:60px;font-size:0.72rem}
+  .live-risk-score{font-size:2.8rem}
+}
+
+/* ══════════════════════════════════════════════
+   DISCLAIMER BANNER
+══════════════════════════════════════════════ */
+.disclaimer-bar{
+  background:rgba(245,158,11,0.06);
+  border:1px solid rgba(245,158,11,0.2);
+  border-radius:10px;padding:10px 16px;
+  font-size:0.78rem;color:rgba(255,255,255,0.55);
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5;
+  margin-bottom:1rem;
+}
+.disclaimer-bar .disc-icon{font-size:0.9rem;flex-shrink:0;margin-top:1px}
+
+/* Optional field badge */
+.optional-badge{
+  font-size:0.68rem;font-weight:600;letter-spacing:0.05em;
+  background:rgba(15,252,190,0.1);border:1px solid rgba(15,252,190,0.2);
+  color:var(--mint);padding:1px 6px;border-radius:4px;margin-left:6px;
+  vertical-align:middle;
+}
+
+/* "I don't know" toggle for optional fields */
+.dont-know-wrap{
+  display:flex;align-items:center;gap:8px;margin-top:4px;
+}
+.dont-know-cb{
+  width:15px;height:15px;accent-color:var(--mint);cursor:pointer;flex-shrink:0;
+}
+.dont-know-label{
+  font-size:0.75rem;color:var(--text-muted);cursor:pointer;
+  user-select:none;
+}
+.field-input.dimmed,.field-select.dimmed{
+  opacity:0.35;pointer-events:none;
+}
+
+/* Explain My Results button */
+.btn-explain{
+  background:linear-gradient(135deg,rgba(15,252,190,0.15),rgba(16,110,190,0.15));
+  border:1px solid rgba(15,252,190,0.35);
+  color:var(--mint);padding:11px 22px;border-radius:50px;
+  font-family:var(--font-body);font-size:0.88rem;font-weight:600;
+  cursor:pointer;transition:all 0.25s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-explain:hover{
+  background:linear-gradient(135deg,rgba(15,252,190,0.25),rgba(16,110,190,0.25));
+  transform:translateY(-1px);
+  box-shadow:0 0 20px rgba(15,252,190,0.2);
+}
+.result-actions{
+  display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.75rem;justify-content:center;
+}
+
+/* ══════════════════════════════════════════════
+   FLOATING AI CHAT BUTTON
+══════════════════════════════════════════════ */
+.chat-fab{
+  position:fixed;bottom:2rem;right:2rem;z-index:1800;
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  border:none;border-radius:50px;
+  padding:14px 20px;
+  color:white;font-family:var(--font-body);font-size:0.88rem;font-weight:600;
+  cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 32px rgba(16,110,190,0.5);
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  animation:fabEntrance 0.5s 2s cubic-bezier(0.4,0,0.2,1) both;
+}
+@keyframes fabEntrance{
+  from{opacity:0;transform:translateY(20px) scale(0.9)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.chat-fab:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 40px rgba(15,252,190,0.35);
+  background:linear-gradient(135deg,#0a9cf5,var(--mint));
+}
+.chat-fab.has-results{
+  background:linear-gradient(135deg,rgba(15,252,190,0.9),rgba(16,110,190,0.9));
+  box-shadow:0 8px 32px rgba(15,252,190,0.4);
+}
+.chat-fab-icon{font-size:1.1rem}
+.chat-fab-badge{
+  background:rgba(255,255,255,0.25);border-radius:50px;
+  padding:2px 8px;font-size:0.72rem;font-weight:700;
+}
+@media(max-width:600px){
+  .chat-fab{bottom:1.25rem;right:1.25rem;padding:12px 16px;font-size:0.82rem}
+}
+
+/* ══════════════════════════════════════════════
+   AI CHAT PANEL
+══════════════════════════════════════════════ */
+.chat-panel{
+  position:fixed;bottom:5.5rem;right:2rem;z-index:1799;
+  width:380px;max-height:560px;
+  display:flex;flex-direction:column;
+  background:linear-gradient(145deg,rgba(11,25,41,0.98),rgba(7,17,30,0.98));
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;
+  box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(15,252,190,0.06);
+  backdrop-filter:blur(28px);
+  overflow:hidden;
+  opacity:0;pointer-events:none;
+  transform:translateY(16px) scale(0.97);
+  transition:opacity 0.3s cubic-bezier(0.4,0,0.2,1),transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.chat-panel.open{opacity:1;pointer-events:all;transform:translateY(0) scale(1)}
+@media(max-width:600px){
+  .chat-panel{
+    right:0;left:0;bottom:0;width:100%;max-height:80vh;
+    border-radius:20px 20px 0 0;
+  }
+}
+
+/* Chat header */
+.chat-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.25rem;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  flex-shrink:0;
+}
+.chat-header-left{display:flex;align-items:center;gap:10px}
+.chat-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--mint));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+  animation:aiPulse 3s ease-in-out infinite;
+}
+.chat-header-info{display:flex;flex-direction:column;gap:1px}
+.chat-header-name{font-family:var(--font-display);font-size:0.9rem;font-weight:700}
+.chat-header-status{font-size:0.72rem;color:var(--mint);display:flex;align-items:center;gap:4px}
+.chat-status-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;animation:pulse 2s infinite}
+.chat-close{
+  width:30px;height:30px;border-radius:50%;border:none;
+  background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);
+  cursor:pointer;font-size:0.9rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.chat-close:hover{background:rgba(255,255,255,0.12);color:white}
+
+/* Chat disclaimer inside panel */
+.chat-disclaimer{
+  margin:0.75rem 1rem;padding:8px 12px;
+  background:rgba(245,158,11,0.06);
+  border:1px solid rgba(245,158,11,0.15);
+  border-radius:8px;font-size:0.72rem;
+  color:rgba(255,255,255,0.45);line-height:1.5;
+}
+
+/* Messages area */
+.chat-messages{
+  flex:1;overflow-y:auto;padding:0.75rem 1rem;
+  display:flex;flex-direction:column;gap:0.75rem;
+  scroll-behavior:smooth;
+}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-track{background:transparent}
+.chat-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+
+/* Message bubbles */
+.chat-msg{
+  display:flex;flex-direction:column;gap:3px;
+  animation:msgSlide 0.25s cubic-bezier(0.4,0,0.2,1) both;
+}
+@keyframes msgSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-msg.user{align-items:flex-end}
+.chat-msg.assistant{align-items:flex-start}
+
+.chat-bubble{
+  max-width:88%;padding:10px 14px;border-radius:16px;
+  font-size:0.85rem;line-height:1.55;
+}
+.chat-msg.user .chat-bubble{
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  color:white;border-bottom-right-radius:4px;
+}
+.chat-msg.assistant .chat-bubble{
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.09);
+  color:rgba(255,255,255,0.85);
+  border-bottom-left-radius:4px;
+}
+.chat-time{
+  font-size:0.65rem;color:rgba(255,255,255,0.3);
+  padding:0 4px;
+}
+
+/* Typing indicator */
+.typing-indicator{
+  display:flex;align-items:center;gap:4px;
+  padding:10px 14px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;border-bottom-left-radius:4px;
+  width:fit-content;
+}
+.typing-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--mint);opacity:0.6;
+  animation:typingBounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+@keyframes typingBounce{
+  0%,60%,100%{transform:translateY(0);opacity:0.4}
+  30%{transform:translateY(-5px);opacity:1}
+}
+
+/* Suggested prompts */
+.chat-suggestions{
+  padding:0 1rem 0.5rem;
+  display:flex;flex-wrap:wrap;gap:0.5rem;
+  flex-shrink:0;
+}
+.chat-suggestion{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:50px;padding:6px 12px;
+  font-size:0.75rem;color:rgba(255,255,255,0.6);
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.chat-suggestion:hover{
+  border-color:rgba(15,252,190,0.4);color:var(--mint);
+  background:rgba(15,252,190,0.06);
+}
+
+/* Chat input */
+.chat-input-wrap{
+  padding:0.75rem 1rem;border-top:1px solid rgba(255,255,255,0.07);
+  display:flex;gap:0.5rem;align-items:flex-end;flex-shrink:0;
+}
+.chat-input{
+  flex:1;background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);border-radius:14px;
+  padding:10px 14px;color:white;
+  font-family:var(--font-body);font-size:0.85rem;
+  outline:none;resize:none;min-height:42px;max-height:100px;
+  transition:border-color 0.2s;line-height:1.4;
+}
+.chat-input:focus{border-color:rgba(15,252,190,0.4)}
+.chat-input::placeholder{color:rgba(255,255,255,0.3)}
+.chat-send{
+  width:38px;height:38px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--blue),#0a9cf5);
+  color:white;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;font-size:1rem;
+}
+.chat-send:hover{transform:scale(1.1);box-shadow:0 0 16px rgba(15,252,190,0.3)}
+.chat-send:disabled{opacity:0.4;pointer-events:none}
+
+@media(max-width:600px){
+  .chat-panel{border-radius:20px 20px 0 0}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      <div class="logo-heart">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <span class="logo-text">Hearty</span>
+    </a>
+    <div class="nav-links">
+      <a href="#hero" class="nav-link active">Home</a>
+      <a href="#how-it-works" class="nav-link">How It Works</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#about-ai" class="nav-link">About AI</a>
+    </div>
+    <a href="#cta" class="nav-cta">Start Assessment</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#hero" class="nav-link" onclick="closeMobile()">Home</a>
+  <a href="#how-it-works" class="nav-link" onclick="closeMobile()">How It Works</a>
+  <a href="#features" class="nav-link" onclick="closeMobile()">Features</a>
+  <a href="#about-ai" class="nav-link" onclick="closeMobile()">About AI</a>
+  <a href="#cta" class="btn-primary" onclick="closeMobile()" style="margin-top:1rem">Start Assessment</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        AI-Powered Cardiac Risk Analysis
+      </div>
+      <h1 class="hero-h1">Know Your Heart Risk<br/><span>Before It Becomes</span><br/>a Problem.</h1>
+      <p class="hero-sub">AI-powered heart disease risk assessment using clinical and lifestyle factors — get your personalized analysis in minutes.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Start Assessment</button>
+        <button class="btn-secondary" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">Learn More</button>
+      </div>
+    </div>
+    <div class="hero-dashboard">
+      <div class="dash-card float-1">
+        <div class="dash-main">
+          <div>
+            <div class="dash-label">Risk Score</div>
+            <div class="dash-value risk" id="riskVal">0%</div>
+          </div>
+          <svg width="52" height="52" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+            <circle cx="26" cy="26" r="22" fill="none" stroke="url(#rg)" stroke-width="4"
+              stroke-dasharray="138" stroke-dashoffset="138" id="riskCircle"
+              stroke-linecap="round" transform="rotate(-90 26 26)"/>
+            <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#22d3ee"/><stop offset="50%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#ef4444"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="risk-bar"><div class="risk-fill" id="riskFill"></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-mini dash-card float-2">
+          <div class="dash-label">Heart Rate</div>
+          <div class="dash-mini-val mint" id="hrVal">— bpm</div>
+        </div>
+        <div class="dash-mini dash-card float-2">
+          <div class="dash-label">Blood Pressure</div>
+          <div class="dash-mini-val blue" id="bpVal">—/—</div>
+        </div>
+      </div>
+      <div class="ai-status float-3">
+        <div class="ai-dot">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        </div>
+        <div>
+          <div class="ai-label">AI Analysis Status</div>
+          <div class="ai-val" id="aiStatus">Initializing model…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div id="loop-section">
+  <div class="ticker-wrapper">
+    <div class="ticker-track" id="tickerTrack">
+      <div class="ticker-item">HEART HEALTH <span style="color:rgba(255,255,255,0.2)">✦</span> EARLY DETECTION <span style="color:rgba(255,255,255,0.2)">✦</span> AI ANALYSIS <span style="color:rgba(255,255,255,0.2)">✦</span> PREVENTION <span style="color:rgba(255,255,255,0.2)">✦</span> HEALTH INSIGHTS <span style="color:rgba(255,255,255,0.2)">✦</span></div>
+      <div class="ticker-item">HEART HEALTH <span style="color:rgba(255,255,255,0.2)">✦</span> EARLY DETECTION <span style="color:rgba(255,255,255,0.2)">✦</span> AI ANALYSIS <span style="color:rgba(255,255,255,0.2)">✦</span> PREVENTION <span style="color:rgba(255,255,255,0.2)">✦</span> HEALTH INSIGHTS <span style="color:rgba(255,255,255,0.2)">✦</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="section-tag">Simple Process</span>
+      <h2 class="section-title">Three Simple Steps</h2>
+      <p class="section-sub">From your first input to a personalized heart health report — in under two minutes.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal reveal-delay-1">
+        <span class="step-num">01</span>
+        <span class="step-icon">📋</span>
+        <div class="step-title">Enter Your Health Information</div>
+        <p class="step-desc">Provide clinical markers such as age, cholesterol, blood pressure, and lifestyle factors through our guided form.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <span class="step-num">02</span>
+        <span class="step-icon">🤖</span>
+        <div class="step-title">AI Analyzes Your Risk</div>
+        <p class="step-desc">Our machine learning model processes your data against patterns from real clinical datasets to compute your risk profile.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <span class="step-num">03</span>
+        <span class="step-icon">📊</span>
+        <div class="step-title">Receive Personalized Insights</div>
+        <p class="step-desc">Get a detailed risk score, contributing factors, and tailored recommendations to guide your next health steps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY HEARTY -->
+<section id="features">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="section-tag">Why Hearty</span>
+      <h2 class="section-title">Built Different.<br/>By Design.</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon-wrap">🧠</div>
+        <div>
+          <div class="feature-title">AI-Powered Predictions</div>
+          <p class="feature-desc">Trained on peer-reviewed clinical datasets with ensemble ML models to deliver medically grounded risk probabilities.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon-wrap">⚡</div>
+        <div>
+          <div class="feature-title">Fast Risk Assessment</div>
+          <p class="feature-desc">Complete your full heart health profile and receive AI analysis results in under two minutes.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon-wrap">🎯</div>
+        <div>
+          <div class="feature-title">Personalized Recommendations</div>
+          <p class="feature-desc">Every report is tailored to your specific biomarkers and lifestyle, not generic health advice.</p>
+        </div>
+      </div>
+      <div class="feature-card reveal reveal-delay-4">
+        <div class="feature-icon-wrap">🔒</div>
+        <div>
+          <div class="feature-title">Privacy First</div>
+          <p class="feature-desc">No account required. No data stored. Your health information is processed locally and never retained.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS PREVIEW -->
+<section id="results">
+  <div class="section-inner">
+    <div class="results-inner">
+      <div class="results-text reveal">
+        <span class="section-tag">Sample Output</span>
+        <h2 class="section-title">Your Results, Clearly Explained</h2>
+        <p class="section-sub">Hearty translates complex clinical data into clear, actionable insights — not medical jargon.</p>
+        <div style="margin-top:2rem;display:flex;flex-direction:column;gap:0.75rem">
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.9rem;color:var(--text-muted)">
+            <span style="color:var(--mint);font-size:1.1rem">✓</span> Risk probability with explanation
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.9rem;color:var(--text-muted)">
+            <span style="color:var(--mint);font-size:1.1rem">✓</span> Top contributing health factors
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:0.9rem;color:var(--text-muted)">
+            <span style="color:var(--mint);font-size:1.1rem">✓</span> Actionable lifestyle recommendations
+          </div>
+        </div>
+      </div>
+      <div class="result-card reveal reveal-delay-2">
+        <div class="result-top">
+          <div class="result-score-wrap">
+            <div class="result-score-label">Risk Score</div>
+            <div class="result-score">78%</div>
+          </div>
+          <div class="result-badge">High Risk</div>
+        </div>
+        <div class="result-divider"></div>
+        <div class="result-section-label">Key Contributors</div>
+        <div class="contrib-list">
+          <div class="contrib-item">
+            <span class="contrib-name">Cholesterol</span>
+            <div class="contrib-bar-wrap"><div class="contrib-bar" style="width:85%"></div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted)">High</span>
+          </div>
+          <div class="contrib-item">
+            <span class="contrib-name">Blood Pressure</span>
+            <div class="contrib-bar-wrap"><div class="contrib-bar" style="width:72%"></div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted)">Elevated</span>
+          </div>
+          <div class="contrib-item">
+            <span class="contrib-name">Age Factor</span>
+            <div class="contrib-bar-wrap"><div class="contrib-bar" style="width:55%"></div></div>
+            <span style="font-size:0.8rem;color:var(--text-muted)">Moderate</span>
+          </div>
+        </div>
+        <div class="result-divider"></div>
+        <div class="result-section-label">Recommendations</div>
+        <div class="rec-list">
+          <div class="rec-item"><span class="rec-dot"></span>Increase physical activity (150 min/week)</div>
+          <div class="rec-item"><span class="rec-dot"></span>Improve sleep quality and duration</div>
+          <div class="rec-item"><span class="rec-dot"></span>Monitor cholesterol levels regularly</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT AI -->
+<section id="about-ai">
+  <div class="section-inner">
+    <div class="ai-grid">
+      <div class="reveal">
+        <span class="section-tag">The Technology</span>
+        <h2 class="section-title">Built on<br/>Clinical Data</h2>
+        <p class="section-sub" style="margin-top:1rem">Trained on established heart disease datasets using validated clinical features — cholesterol, resting ECG, chest pain type, and more.</p>
+        <div class="ai-stats">
+          <div class="ai-stat">
+            <span class="ai-stat-num" id="acc">0%</span>
+            <span class="ai-stat-label">Model Accuracy</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-num">13</span>
+            <span class="ai-stat-label">Clinical Features</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-num">303</span>
+            <span class="ai-stat-label">Training Records</span>
+          </div>
+          <div class="ai-stat">
+            <span class="ai-stat-num">~2s</span>
+            <span class="ai-stat-label">Analysis Time</span>
+          </div>
+        </div>
+      </div>
+      <div class="ai-visual reveal reveal-delay-2">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:0.9rem;font-weight:600">Model Confidence Distribution</div>
+          <div class="ai-model-tag">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block"></span>
+            Random Forest
+          </div>
+        </div>
+        <div class="ai-graph" id="aiGraph">
+          <div class="ai-bar" style="height:40%"></div>
+          <div class="ai-bar" style="height:55%"></div>
+          <div class="ai-bar" style="height:70%"></div>
+          <div class="ai-bar" style="height:85%"></div>
+          <div class="ai-bar" style="height:95%"></div>
+          <div class="ai-bar" style="height:88%"></div>
+          <div class="ai-bar" style="height:75%"></div>
+          <div class="ai-bar" style="height:60%"></div>
+          <div class="ai-bar" style="height:45%"></div>
+          <div class="ai-bar" style="height:30%"></div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--blue)"></div>
+            <span style="font-size:0.85rem;color:var(--text-muted)">Trained on UCI Heart Disease Dataset</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></div>
+            <span style="font-size:0.85rem;color:var(--text-muted)">Risk probability analysis via ML ensemble</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:8px;height:8px;border-radius:50%;background:#60a5fa"></div>
+            <span style="font-size:0.85rem;color:var(--text-muted)">Designed for educational and awareness use</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-inner">
+    <div class="cta-inner reveal" style="text-align:center">
+      <span class="section-tag" style="display:block;text-align:center">Get Started</span>
+      <h2 class="cta-h2">Take Control of Your<br/><span>Heart Health Today</span></h2>
+      <p class="cta-sub">Your personalized cardiac risk report — ready in minutes.</p>
+      <button class="btn-primary" id="ctaStartBtn" style="font-size:1rem;padding:16px 36px">Start Assessment →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     ASSESSMENT WIZARD MODAL  (user-friendly version)
+═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="assessmentModal" role="dialog" aria-modal="true" aria-label="Heart Risk Assessment">
+  <div class="modal-card">
+
+    <!-- Analyzing overlay -->
+    <div class="analyzing-overlay" id="analyzingOverlay">
+      <div class="analyzing-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <div class="analyzing-title">Analyzing Heart Health…</div>
+      <div class="analyzing-status" id="analyzingStatus">Gathering your answers…</div>
+      <div class="analyzing-steps">
+        <div class="analyzing-step-item" id="astep0"><span class="step-icon-sm">🔍</span>Processing your answers</div>
+        <div class="analyzing-step-item" id="astep1"><span class="step-icon-sm">🤖</span>Loading AI model</div>
+        <div class="analyzing-step-item" id="astep2"><span class="step-icon-sm">📊</span>Running risk analysis</div>
+        <div class="analyzing-step-item" id="astep3"><span class="step-icon-sm">💡</span>Generating your report</div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-title">🫀 Heart Health Check</div>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="wizard-progress">
+      <div class="progress-steps">
+        <div class="progress-step active" id="ps0"></div>
+        <div class="progress-step" id="ps1"></div>
+        <div class="progress-step" id="ps2"></div>
+        <div class="progress-step" id="ps3"></div>
+      </div>
+      <div class="progress-label">Step <strong id="stepNumLabel">1</strong> of 4 — <span id="stepNameLabel">About You</span></div>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      <div class="api-error-banner" id="apiErrorBanner"></div>
+
+      <!-- ── STEP 1: About You ── -->
+      <div class="wizard-step active" id="step1">
+        <div class="step-heading">👤 Tell us about yourself</div>
+        <div class="step-subheading">Just two quick questions to personalise your assessment.</div>
+        <div class="disclaimer-bar">
+          <span class="disc-icon">⚠️</span>
+          <span>This tool is for <strong>educational purposes only</strong> and does not replace professional medical advice.</span>
+        </div>
+        <div class="field-grid">
+          <div class="field-grid field-grid-2">
+            <div class="field-wrap">
+              <label class="field-label" for="f_age">How old are you? <span class="info-tip" title="Your age helps calibrate the heart risk model">i</span></label>
+              <input class="field-input" id="f_age" type="number" min="1" max="120" placeholder="Your age" autocomplete="off"/>
+              <span class="field-error" id="err_age">Please enter a valid age (1–120).</span>
+            </div>
+            <div class="field-wrap">
+              <label class="field-label" for="f_sex">Biological sex <span class="info-tip" title="Biological sex affects cardiovascular risk patterns">i</span></label>
+              <select class="field-select" id="f_sex">
+                <option value="" disabled selected>Select…</option>
+                <option value="0">Female</option>
+                <option value="1">Male</option>
+              </select>
+              <span class="field-error" id="err_sex">Please select your biological sex.</span>
+            </div>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Do you have diabetes or high blood sugar? <span class="info-tip" title="Diabetes is a significant risk factor for heart disease">i</span></label>
+            <div class="radio-group" id="rg_fbs">
+              <label class="radio-pill" data-val="0"><input type="radio" name="fbs" value="0"/>No / Not sure</label>
+              <label class="radio-pill" data-val="1"><input type="radio" name="fbs" value="1"/>Yes, I have diabetes</label>
+            </div>
+            <span class="field-error" id="err_fbs">Please select one.</span>
+          </div>
+        </div>
+        <div class="wizard-footer">
+          <button class="btn-back" disabled>← Back</button>
+          <button class="btn-next" id="next1">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Chest & Heart Symptoms ── -->
+      <div class="wizard-step" id="step2">
+        <div class="step-heading">💓 Chest & Heart Symptoms</div>
+        <div class="step-subheading">Answer based on how you feel day-to-day. No test results needed.</div>
+        <div class="field-grid">
+          <div class="field-wrap">
+            <label class="field-label">Do you experience chest pain or discomfort? <span class="info-tip" title="Chest pain can be a sign of reduced blood flow to the heart">i</span></label>
+            <div class="radio-group" id="rg_cp">
+              <label class="radio-pill" data-val="3"><input type="radio" name="cp" value="3"/>No, never</label>
+              <label class="radio-pill" data-val="2"><input type="radio" name="cp" value="2"/>Occasionally</label>
+              <label class="radio-pill" data-val="1"><input type="radio" name="cp" value="1"/>Yes, sometimes</label>
+              <label class="radio-pill" data-val="0"><input type="radio" name="cp" value="0"/>Yes, frequently</label>
+            </div>
+            <span class="field-error" id="err_cp">Please select an option.</span>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Does chest discomfort happen during physical activity? <span class="info-tip" title="Chest pain triggered by exercise can indicate exercise-induced angina">i</span></label>
+            <div class="radio-group" id="rg_exang">
+              <label class="radio-pill" data-val="0"><input type="radio" name="exang" value="0"/>No</label>
+              <label class="radio-pill" data-val="1"><input type="radio" name="exang" value="1"/>Yes</label>
+            </div>
+            <span class="field-error" id="err_exang">Please select one.</span>
+          </div>
+        </div>
+        <div class="wizard-footer">
+          <button class="btn-back" id="back2">← Back</button>
+          <button class="btn-next" id="next2">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Health Measurements ── -->
+      <div class="wizard-step" id="step3">
+        <div class="step-heading">📋 Health Measurements</div>
+        <div class="step-subheading">Use your most recent readings. If you don't know a value, tick "I don't know" — we'll use a safe estimate.</div>
+        <div class="field-grid">
+          <!-- Blood pressure -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_trestbps">
+              What is your resting blood pressure?
+              <span class="info-tip" title="Systolic blood pressure (the top number, e.g. 120 in 120/80). Normal is below 120 mm Hg.">i</span>
+            </label>
+            <input class="field-input" id="f_trestbps" type="number" min="50" max="300" placeholder="e.g. 120 mm Hg (top number)"/>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_trestbps"/>
+              <label class="dont-know-label" for="dk_trestbps">I don't know my blood pressure (we'll use 125 mm Hg)</label>
+            </div>
+            <span class="field-error" id="err_trestbps">Please enter a value between 50–300.</span>
+          </div>
+          <!-- Cholesterol -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_chol">
+              What is your cholesterol level?
+              <span class="info-tip" title="Total serum cholesterol in mg/dl. Desirable is below 200. Ask your GP if unsure.">i</span>
+            </label>
+            <input class="field-input" id="f_chol" type="number" min="100" max="600" placeholder="e.g. 200 mg/dl"/>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_chol"/>
+              <label class="dont-know-label" for="dk_chol">I don't know my cholesterol (we'll use 200 mg/dl)</label>
+            </div>
+            <span class="field-error" id="err_chol">Please enter a value between 100–600.</span>
+          </div>
+          <!-- Max heart rate -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_thalach">
+              What is your maximum heart rate during exercise?
+              <span class="info-tip" title="The highest heart rate you reach during strenuous activity. A rough estimate is 220 minus your age.">i</span>
+            </label>
+            <input class="field-input" id="f_thalach" type="number" min="60" max="250" placeholder="e.g. 150 bpm"/>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_thalach"/>
+              <label class="dont-know-label" for="dk_thalach" id="dk_thalach_label">I don't know (we'll estimate from your age)</label>
+            </div>
+            <span class="field-error" id="err_thalach">Please enter a value between 60–250.</span>
+          </div>
+        </div>
+        <div class="wizard-footer">
+          <button class="btn-back" id="back3">← Back</button>
+          <button class="btn-next" id="next3">Next →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Advanced (Optional) ── -->
+      <div class="wizard-step" id="step4">
+        <div class="step-heading">🔬 Advanced Details <span class="optional-badge">All Optional</span></div>
+        <div class="step-subheading">These come from specialist heart tests. If you don't have them, tick "I don't know" — results will still be generated.</div>
+        <div class="field-grid">
+          <!-- Resting ECG -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_restecg">
+              Has a doctor ever told you about your heart tracing (ECG/EKG)?
+              <span class="info-tip" title="An ECG (electrocardiogram) measures electrical activity of your heart. Most people have a normal result.">i</span>
+              <span class="optional-badge">Optional</span>
+            </label>
+            <select class="field-select" id="f_restecg">
+              <option value="" disabled selected>Select if known…</option>
+              <option value="0">Normal</option>
+              <option value="1">Slight abnormality (ST-T wave changes)</option>
+              <option value="2">Left heart enlargement detected</option>
+            </select>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_restecg" checked/>
+              <label class="dont-know-label" for="dk_restecg">I don't know / haven't had an ECG (we'll use Normal)</label>
+            </div>
+          </div>
+          <!-- Oldpeak -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_oldpeak">
+              ST depression from a stress/exercise test (if known)
+              <span class="info-tip" title="A measure from an exercise ECG test. Higher values indicate more heart stress. Most people without this test default to 0.">i</span>
+              <span class="optional-badge">Optional</span>
+            </label>
+            <input class="field-input" id="f_oldpeak" type="number" min="0" max="10" step="0.1" placeholder="0.0 – 6.2"/>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_oldpeak" checked/>
+              <label class="dont-know-label" for="dk_oldpeak">I don't know / haven't had this test (we'll use 0.0)</label>
+            </div>
+          </div>
+          <div class="field-grid field-grid-2">
+            <!-- Slope -->
+            <div class="field-wrap">
+              <label class="field-label" for="f_slope">
+                Exercise ECG slope <span class="info-tip" title="The direction of ST segment change during exercise. From a stress test report.">i</span>
+                <span class="optional-badge">Optional</span>
+              </label>
+              <select class="field-select" id="f_slope">
+                <option value="" disabled selected>Select if known…</option>
+                <option value="0">Upsloping (good)</option>
+                <option value="1">Flat</option>
+                <option value="2">Downsloping (concerning)</option>
+              </select>
+              <div class="dont-know-wrap">
+                <input type="checkbox" class="dont-know-cb" id="dk_slope" checked/>
+                <label class="dont-know-label" for="dk_slope">I don't know (use Flat)</label>
+              </div>
+            </div>
+            <!-- CA -->
+            <div class="field-wrap">
+              <label class="field-label" for="f_ca">
+                Blocked heart vessels <span class="info-tip" title="Number of major vessels with significant narrowing, seen on an angiogram or CT scan.">i</span>
+                <span class="optional-badge">Optional</span>
+              </label>
+              <select class="field-select" id="f_ca">
+                <option value="" disabled selected>Select if known…</option>
+                <option value="0">0 – None blocked</option>
+                <option value="1">1 vessel</option>
+                <option value="2">2 vessels</option>
+                <option value="3">3 vessels</option>
+                <option value="4">4 vessels</option>
+              </select>
+              <div class="dont-know-wrap">
+                <input type="checkbox" class="dont-know-cb" id="dk_ca" checked/>
+                <label class="dont-know-label" for="dk_ca">I don't know (use None)</label>
+              </div>
+            </div>
+          </div>
+          <!-- Thal -->
+          <div class="field-wrap">
+            <label class="field-label" for="f_thal">
+              Has a doctor mentioned Thalassemia or a blood flow defect?
+              <span class="info-tip" title="Thalassemia affects blood's oxygen-carrying ability and is detected via nuclear imaging. Most people have a normal result.">i</span>
+              <span class="optional-badge">Optional</span>
+            </label>
+            <select class="field-select" id="f_thal">
+              <option value="" disabled selected>Select if known…</option>
+              <option value="2">Normal</option>
+              <option value="1">Fixed defect (permanent reduced flow)</option>
+              <option value="3">Reversible defect (stress-induced)</option>
+            </select>
+            <div class="dont-know-wrap">
+              <input type="checkbox" class="dont-know-cb" id="dk_thal" checked/>
+              <label class="dont-know-label" for="dk_thal">I don't know / haven't been told (use Normal)</label>
+            </div>
+          </div>
+        </div>
+        <div class="wizard-footer">
+          <button class="btn-back" id="back4">← Back</button>
+          <button class="btn-next" id="submitBtn">
+            <span id="submitBtnText">Analyse My Risk 🫀</span>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /modal-body -->
+  </div><!-- /modal-card -->
+</div><!-- /modal-overlay -->
+
+<!-- ═══════════════════════════════════════════════════════
+     LIVE RESULTS SECTION
+═══════════════════════════════════════════════════════ -->
+<div id="live-results">
+  <div class="section-inner">
+    <div class="live-result-card" id="liveResultCard">
+      <!-- Disclaimer on results page -->
+      <div class="disclaimer-bar" style="margin-bottom:1.5rem">
+        <span class="disc-icon">⚠️</span>
+        <span>Hearty provides <strong>educational information only</strong> and is not a substitute for professional medical advice. Always consult a qualified healthcare provider.</span>
+      </div>
+
+      <div class="live-result-header">
+        <div class="live-risk-score-wrap">
+          <div class="live-risk-score-label">Your Risk Score</div>
+          <div class="live-risk-score" id="liveScore">—</div>
+        </div>
+        <div class="live-risk-badge" id="liveBadge">—</div>
+      </div>
+
+      <div class="live-message" id="liveMessage">—</div>
+
+      <div class="live-divider"></div>
+      <div class="live-section-label">Top Risk Contributors</div>
+      <div class="live-contrib-list" id="liveContribList"></div>
+
+      <div class="live-divider"></div>
+      <div class="live-section-label">Personalised Recommendations</div>
+      <div class="live-rec-list" id="liveRecList"></div>
+
+      <div class="result-actions">
+        <button class="btn-explain" id="explainResultsBtn">✨ Explain My Results</button>
+        <button class="btn-reset" id="resetBtn">← Retake Assessment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     AI CHAT PANEL
+═══════════════════════════════════════════════════════ -->
+<div class="chat-panel" id="chatPanel" role="complementary" aria-label="AI Health Assistant">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-avatar">🫀</div>
+      <div class="chat-header-info">
+        <div class="chat-header-name">Hearty AI Assistant</div>
+        <div class="chat-header-status"><span class="chat-status-dot"></span> Ready to help</div>
+      </div>
+    </div>
+    <button class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-disclaimer">
+    ⚠️ Educational guide only — not a doctor. For medical emergencies, call emergency services immediately.
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button class="chat-suggestion" data-msg="What does my risk score mean?">What does my score mean?</button>
+    <button class="chat-suggestion" data-msg="How can I improve my heart health?">Improve heart health</button>
+    <button class="chat-suggestion" data-msg="What is cholesterol and why does it matter?">About cholesterol</button>
+    <button class="chat-suggestion" data-msg="What is blood pressure and what is healthy?">Blood pressure</button>
+  </div>
+  <div class="chat-input-wrap">
+    <textarea class="chat-input" id="chatInput" placeholder="Ask about your results or heart health…" rows="1"></textarea>
+    <button class="chat-send" id="chatSend" aria-label="Send message">➤</button>
+  </div>
+</div>
+
+<!-- Floating AI assistant button -->
+<button class="chat-fab" id="chatFab" aria-label="Open AI Health Assistant">
+  <span class="chat-fab-icon">🫀</span>
+  <span>AI Health Assistant</span>
+</button>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:0.5rem">
+        <div class="logo-heart" style="width:28px;height:28px;border-radius:8px">
+          <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:1rem">Hearty</span>
+      </div>
+      <div class="footer-links">
+        <a href="#hero" class="footer-link">Home</a>
+        <a href="#how-it-works" class="footer-link">How It Works</a>
+        <a href="#features" class="footer-link">Features</a>
+        <a href="#about-ai" class="footer-link">About AI</a>
+      </div>
+    </div>
+    <div style="font-size:0.75rem;color:rgba(255,255,255,0.25);text-align:right;max-width:400px;line-height:1.5">
+      Built by BinaryCrew · PA College of Engineering
+    </div>
+    <p class="footer-disclaimer">⚠️ This tool is intended for educational purposes only and should not replace professional medical advice. Always consult a qualified healthcare provider for clinical decisions.</p>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ORIGINAL PAGE SCRIPTS – Preserved exactly
+   ═══════════════════════════════════════════════════════════════ */
+// NAVBAR SCROLL
+let lastScroll=0,navHidden=false;
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY;
+  if(s>50){navbar.classList.add('scrolled')}else{navbar.classList.remove('scrolled')}
+  if(s>lastScroll+80&&!navHidden){navbar.classList.add('hidden');navHidden=true}
+  else if(s<lastScroll-10&&navHidden){navbar.classList.remove('hidden');navHidden=false}
+  lastScroll=s;
+  const secs=['hero','how-it-works','features','about-ai','cta'];
+  let cur='hero';
+  secs.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-120)cur=id;
+  });
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.classList.remove('active');
+    if(l.getAttribute('href')==='#'+cur)l.classList.add('active');
+  });
+});
+
+// MOBILE MENU
+const ham=document.getElementById('hamburger');
+const mob=document.getElementById('mobileMenu');
+ham.addEventListener('click',()=>{
+  ham.classList.toggle('open');
+  mob.classList.toggle('open');
+  mob.style.display=mob.classList.contains('open')?'flex':'none';
+});
+function closeMobile(){ham.classList.remove('open');mob.classList.remove('open');mob.style.display='none'}
+
+// HERO DASHBOARD ANIMATION (initial decorative)
+setTimeout(()=>{
+  const rf=document.getElementById('riskFill');
+  const rv=document.getElementById('riskVal');
+  const rc=document.getElementById('riskCircle');
+  if(rf){rf.style.width='62%'}
+  let v=0;const iv=setInterval(()=>{
+    v+=2;if(v>=62){v=62;clearInterval(iv)}
+    if(rv)rv.textContent=v+'%';
+    if(rc)rc.style.strokeDashoffset=138-(138*v/100);
+  },30);
+  setTimeout(()=>{if(document.getElementById('hrVal'))document.getElementById('hrVal').textContent='74 bpm'},600);
+  setTimeout(()=>{if(document.getElementById('bpVal'))document.getElementById('bpVal').textContent='138/88'},1000);
+  const statuses=['Initializing model…','Loading clinical data…','Analyzing patterns…','Computing risk score…','Analysis complete ✓'];
+  let si=0;const is=setInterval(()=>{
+    const el=document.getElementById('aiStatus');
+    if(el)el.textContent=statuses[si];
+    si++;if(si>=statuses.length)clearInterval(is);
+  },800);
+},500);
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ACCURACY COUNTER
+const accEl=document.getElementById('acc');
+const accObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      let v=0;const iv=setInterval(()=>{
+        v+=1.5;if(v>=83.6){v=83.6;clearInterval(iv)}
+        accEl.textContent=v.toFixed(1)+'%';
+      },20);
+      accObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+if(accEl)accObs.observe(accEl);
+
+// TICKER DRAG
+const track=document.getElementById('tickerTrack');
+if(track){
+  let isDragging=false,startX=0;
+  track.addEventListener('mousedown',e=>{isDragging=true;startX=e.pageX;track.style.animationPlayState='paused'});
+  track.addEventListener('mouseup',()=>{isDragging=false;track.style.animationPlayState='running'});
+  track.addEventListener('mouseleave',()=>{isDragging=false;track.style.animationPlayState='running'});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HEARTY API SERVICE LAYER
+   Dedicated client – no API logic in UI components
+   ═══════════════════════════════════════════════════════════════ */
+const HeartyAPI = (() => {
+  const BASE_URL = 'http://127.0.0.1:8000';
+
+  async function predict(payload) {
+    const res = await fetch(`${BASE_URL}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      let detail = 'Prediction service returned an error.';
+      try { const err = await res.json(); detail = err.detail || detail; } catch(_){}
+      throw new Error(detail);
+    }
+    return res.json();
+  }
+
+  async function healthCheck() {
+    try {
+      const res = await fetch(`${BASE_URL}/health`, { signal: AbortSignal.timeout(3000) });
+      return res.ok;
+    } catch(_) { return false; }
+  }
+
+  return { predict, healthCheck };
+})();
+
+/* ═══════════════════════════════════════════════════════════════
+   WIZARD STATE & SETUP
+   ═══════════════════════════════════════════════════════════════ */
+let currentStep = 1;
+const TOTAL_STEPS = 4;
+const STEP_NAMES = ['About You', 'Chest & Heart Symptoms', 'Health Measurements', 'Advanced Details'];
+
+// Radio pill selections
+const radioSelections = { cp: null, fbs: null, exang: null };
+
+/* ── Open / Close Modal ── */
+function openModal() {
+  document.getElementById('assessmentModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  goToStep(1);
+}
+function closeModal() {
+  document.getElementById('assessmentModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+/* ── Wire all "Start Assessment" triggers ── */
+document.querySelectorAll('[data-open-assessment], #ctaStartBtn, .hero-btns .btn-primary').forEach(btn => {
+  btn.addEventListener('click', e => { e.preventDefault(); openModal(); });
+});
+// Also wire the hero section's "Start Assessment" button directly
+document.querySelector('#hero .btn-primary')?.addEventListener('click', e => { e.preventDefault(); openModal(); });
+document.querySelector('.nav-cta')?.addEventListener('click', e => { e.preventDefault(); openModal(); });
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('assessmentModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('assessmentModal')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── Progress indicator ── */
+function updateProgress(step) {
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const el = document.getElementById(`ps${i}`);
+    if (el) {
+      el.className = 'progress-step';
+      if (i < step - 1) el.classList.add('done');
+      else if (i === step - 1) el.classList.add('active');
+    }
+  }
+  document.getElementById('stepNumLabel').textContent = step;
+  document.getElementById('stepNameLabel').textContent = STEP_NAMES[step - 1];
+}
+
+/* ── Step navigation ── */
+function goToStep(n) {
+  document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(`step${n}`).classList.add('active');
+  currentStep = n;
+  updateProgress(n);
+  // Hide error banner when navigating
+  document.getElementById('apiErrorBanner').classList.remove('visible');
+}
+
+/* ── Field validation helpers ── */
+function setError(id, msg) {
+  const inp = document.getElementById(id);
+  const err = document.getElementById(`err_${id.replace('f_','')}`);
+  if (inp) inp.classList.add('error');
+  if (err) { err.textContent = msg || err.textContent; err.classList.add('visible'); }
+}
+function clearError(id) {
+  const inp = document.getElementById(id);
+  const err = document.getElementById(`err_${id.replace('f_','')}`);
+  if (inp) { inp.classList.remove('error'); inp.classList.add('valid'); }
+  if (err) err.classList.remove('visible');
+}
+function clearRadioError(name) {
+  document.getElementById(`err_${name}`)?.classList.remove('visible');
+}
+
+/* ── Checkbox Safe-Default Mapping and Logic ── */
+const checkboxMapping = [
+  { cbId: 'dk_trestbps', inputId: 'f_trestbps' },
+  { cbId: 'dk_chol', inputId: 'f_chol' },
+  { cbId: 'dk_thalach', inputId: 'f_thalach' },
+  { cbId: 'dk_restecg', inputId: 'f_restecg' },
+  { cbId: 'dk_oldpeak', inputId: 'f_oldpeak' },
+  { cbId: 'dk_slope', inputId: 'f_slope' },
+  { cbId: 'dk_ca', inputId: 'f_ca' },
+  { cbId: 'dk_thal', inputId: 'f_thal' }
+];
+
+checkboxMapping.forEach(({ cbId, inputId }) => {
+  const cb = document.getElementById(cbId);
+  const inp = document.getElementById(inputId);
+  if (cb && inp) {
+    const updateState = () => {
+      if (cb.checked) {
+        inp.disabled = true;
+        inp.classList.add('dimmed');
+        inp.classList.remove('error');
+        inp.value = '';
+        const err = document.getElementById(`err_${inputId.replace('f_','')}`);
+        if (err) err.classList.remove('visible');
+      } else {
+        inp.disabled = false;
+        inp.classList.remove('dimmed');
+      }
+    };
+    cb.addEventListener('change', updateState);
+    // Initial sync
+    updateState();
+  }
+});
+
+function validateStep(step) {
+  let ok = true;
+  if (step === 1) {
+    // Step 1: Age, Sex, Fasting Blood Sugar
+    const age = parseInt(document.getElementById('f_age').value);
+    if (!age || age < 1 || age > 120) { setError('f_age'); ok = false; } else clearError('f_age');
+    
+    const sex = document.getElementById('f_sex').value;
+    if (sex === '') { setError('f_sex', 'Please select your biological sex.'); ok = false; } else clearError('f_sex');
+    
+    if (radioSelections.fbs === null) { document.getElementById('err_fbs').classList.add('visible'); ok = false; } else clearRadioError('fbs');
+  }
+  else if (step === 2) {
+    // Step 2: Chest pain (cp), Exercise-induced angina (exang)
+    if (radioSelections.cp === null) { document.getElementById('err_cp').classList.add('visible'); ok = false; } else clearRadioError('cp');
+    if (radioSelections.exang === null) { document.getElementById('err_exang').classList.add('visible'); ok = false; } else clearRadioError('exang');
+  }
+  else if (step === 3) {
+    // Step 3: resting blood pressure, cholesterol, max heart rate
+    const dk_bp = document.getElementById('dk_trestbps').checked;
+    if (dk_bp) {
+      clearError('f_trestbps');
+    } else {
+      const bp = parseInt(document.getElementById('f_trestbps').value);
+      if (!bp || bp < 50 || bp > 300) { setError('f_trestbps'); ok = false; } else clearError('f_trestbps');
+    }
+
+    const dk_chol = document.getElementById('dk_chol').checked;
+    if (dk_chol) {
+      clearError('f_chol');
+    } else {
+      const chol = parseInt(document.getElementById('f_chol').value);
+      if (!chol || chol < 100 || chol > 600) { setError('f_chol'); ok = false; } else clearError('f_chol');
+    }
+
+    const dk_hr = document.getElementById('dk_thalach').checked;
+    if (dk_hr) {
+      clearError('f_thalach');
+    } else {
+      const hr = parseInt(document.getElementById('f_thalach').value);
+      if (!hr || hr < 60 || hr > 250) { setError('f_thalach'); ok = false; } else clearError('f_thalach');
+    }
+  }
+  else if (step === 4) {
+    // Step 4: resting ECG, oldpeak, slope, ca, thal (all optional/safe-defaulted)
+    const dk_ecg = document.getElementById('dk_restecg').checked;
+    if (dk_ecg) {
+      clearError('f_restecg');
+    } else {
+      const ecg = document.getElementById('f_restecg').value;
+      if (ecg === '') { setError('f_restecg', 'Please select a result.'); ok = false; } else clearError('f_restecg');
+    }
+
+    const dk_op = document.getElementById('dk_oldpeak').checked;
+    if (dk_op) {
+      clearError('f_oldpeak');
+    } else {
+      const op = parseFloat(document.getElementById('f_oldpeak').value);
+      if (isNaN(op) || op < 0 || op > 10) { setError('f_oldpeak'); ok = false; } else clearError('f_oldpeak');
+    }
+
+    const dk_slope = document.getElementById('dk_slope').checked;
+    if (dk_slope) {
+      clearError('f_slope');
+    } else {
+      if (document.getElementById('f_slope').value === '') { setError('f_slope', 'Please select a slope.'); ok = false; } else clearError('f_slope');
+    }
+
+    const dk_ca = document.getElementById('dk_ca').checked;
+    if (dk_ca) {
+      clearError('f_ca');
+    } else {
+      if (document.getElementById('f_ca').value === '') { setError('f_ca', 'Please select a value.'); ok = false; } else clearError('f_ca');
+    }
+
+    const dk_thal = document.getElementById('dk_thal').checked;
+    if (dk_thal) {
+      clearError('f_thal');
+    } else {
+      if (document.getElementById('f_thal').value === '') { setError('f_thal', 'Please select a value.'); ok = false; } else clearError('f_thal');
+    }
+  }
+  return ok;
+}
+
+/* ── Radio pill initialisation ── */
+document.querySelectorAll('.radio-group').forEach(group => {
+  const name = group.id.replace('rg_', '');
+  group.querySelectorAll('.radio-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      group.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+      radioSelections[name] = parseInt(pill.dataset.val);
+      clearRadioError(name);
+    });
+  });
+});
+
+/* ── Live input validation on blur ── */
+['f_age','f_trestbps','f_chol','f_thalach','f_oldpeak'].forEach(id => {
+  document.getElementById(id)?.addEventListener('blur', () => {
+    const el = document.getElementById(id);
+    if (el.disabled) return; // Skip if disabled via checkbox
+    const v = parseFloat(el.value);
+    const min = parseFloat(el.min), max = parseFloat(el.max);
+    if (el.value === '' || isNaN(v) || v < min || v > max) {
+      el.classList.add('error'); el.classList.remove('valid');
+    } else {
+      el.classList.remove('error'); el.classList.add('valid');
+    }
+  });
+});
+
+/* ── Navigation buttons ── */
+document.getElementById('next1').addEventListener('click', () => {
+  if (validateStep(1)) goToStep(2);
+});
+document.getElementById('back2').addEventListener('click', () => goToStep(1));
+document.getElementById('next2').addEventListener('click', () => {
+  if (validateStep(2)) goToStep(3);
+});
+document.getElementById('back3').addEventListener('click', () => goToStep(2));
+document.getElementById('next3').addEventListener('click', () => {
+  if (validateStep(3)) goToStep(4);
+});
+document.getElementById('back4').addEventListener('click', () => goToStep(3));
+
+/* ── Submit ── */
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  if (!validateStep(4)) return;
+  await runPrediction();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   ANALYZING OVERLAY SEQUENCE
+   ═══════════════════════════════════════════════════════════════ */
+function showAnalyzing() {
+  document.getElementById('analyzingOverlay').classList.add('active');
+  const steps = ['astep0','astep1','astep2','astep3'];
+  steps.forEach(id => document.getElementById(id).classList.remove('done'));
+  const labels = [
+    'Validating inputs…','Loading AI model…','Running ensemble inference…','Generating insights…'
+  ];
+  // Also update hero dashboard
+  const aiStatusEl = document.getElementById('aiStatus');
+  let si = 0;
+  const interval = setInterval(() => {
+    if (si < steps.length) {
+      document.getElementById(steps[si]).classList.add('done');
+      document.getElementById('analyzingStatus').textContent = labels[si];
+      if (aiStatusEl) aiStatusEl.textContent = labels[si];
+      si++;
+    } else {
+      clearInterval(interval);
+    }
+  }, 700);
+  return interval;
+}
+function hideAnalyzing() {
+  document.getElementById('analyzingOverlay').classList.remove('active');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUILD PAYLOAD FROM FORM
+   ═══════════════════════════════════════════════════════════════ */
+function buildPayload() {
+  const age = parseInt(document.getElementById('f_age').value) || 50;
+
+  const trestbps = document.getElementById('dk_trestbps').checked
+    ? 125
+    : parseInt(document.getElementById('f_trestbps').value);
+
+  const chol = document.getElementById('dk_chol').checked
+    ? 200
+    : parseInt(document.getElementById('f_chol').value);
+
+  const thalach = document.getElementById('dk_thalach').checked
+    ? (220 - age)
+    : parseInt(document.getElementById('f_thalach').value);
+
+  const restecg = document.getElementById('dk_restecg').checked
+    ? 0
+    : parseInt(document.getElementById('f_restecg').value);
+
+  const oldpeak = document.getElementById('dk_oldpeak').checked
+    ? 0.0
+    : parseFloat(document.getElementById('f_oldpeak').value);
+
+  const slope = document.getElementById('dk_slope').checked
+    ? 1
+    : parseInt(document.getElementById('f_slope').value);
+
+  const ca = document.getElementById('dk_ca').checked
+    ? 0
+    : parseInt(document.getElementById('f_ca').value);
+
+  const thal = document.getElementById('dk_thal').checked
+    ? 2
+    : parseInt(document.getElementById('f_thal').value);
+
+  return {
+    age:      age,
+    sex:      parseInt(document.getElementById('f_sex').value),
+    cp:       radioSelections.cp,
+    trestbps: trestbps,
+    chol:     chol,
+    fbs:      radioSelections.fbs,
+    restecg:  restecg,
+    thalach:  thalach,
+    exang:    radioSelections.exang,
+    oldpeak:  oldpeak,
+    slope:    slope,
+    ca:       ca,
+    thal:     thal
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RUN PREDICTION – orchestrates API call + UI updates
+   ═══════════════════════════════════════════════════════════════ */
+async function runPrediction() {
+  const errBanner = document.getElementById('apiErrorBanner');
+  errBanner.classList.remove('visible');
+
+  const payload = buildPayload();
+
+  // Show analyzing overlay
+  const animInterval = showAnalyzing();
+
+  // Minimum display time for the loading animation (UX)
+  const minDelay = new Promise(r => setTimeout(r, 3000));
+
+  let result;
+  try {
+    [result] = await Promise.all([HeartyAPI.predict(payload), minDelay]);
+  } catch (err) {
+    clearInterval(animInterval);
+    hideAnalyzing();
+    const msg = err.message.includes('fetch') || err.message.includes('Failed')
+      ? '⚡ Unable to connect to prediction service. Make sure the backend is running on port 8000.'
+      : `Prediction error: ${err.message}`;
+    errBanner.textContent = msg;
+    errBanner.classList.add('visible');
+    // Update AI status in hero
+    const aiEl = document.getElementById('aiStatus');
+    if (aiEl) aiEl.textContent = 'Connection error ✗';
+    return;
+  }
+
+  clearInterval(animInterval);
+  // Let the last step show "done" briefly
+  await new Promise(r => setTimeout(r, 500));
+  hideAnalyzing();
+  closeModal();
+
+  renderResults(result, payload);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER RESULTS
+   ═══════════════════════════════════════════════════════════════ */
+function renderResults(data, payload) {
+  const lvl = data.risk_level.toLowerCase();   // "low" | "moderate" | "high"
+  const pct  = Math.round(data.risk_percentage);
+
+  /* ── Score & Badge ── */
+  const scoreEl = document.getElementById('liveScore');
+  scoreEl.className = `live-risk-score ${lvl}`;
+  scoreEl.textContent = '0%';
+
+  const badge = document.getElementById('liveBadge');
+  badge.className = `live-risk-badge ${lvl}`;
+  badge.textContent = `${data.risk_level} Risk`;
+
+  document.getElementById('liveMessage').textContent = data.message;
+
+  /* ── Contributors ── */
+  const contribList = document.getElementById('liveContribList');
+  contribList.innerHTML = '';
+  (data.contributors || []).forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'live-contrib-item';
+    item.style.animationDelay = `${i * 0.08}s`;
+    item.innerHTML = `
+      <span class="live-contrib-name">${c.name}</span>
+      <div class="live-contrib-bar-wrap">
+        <div class="live-contrib-bar" data-target="${Math.round(c.impact * 100)}"></div>
+      </div>
+      <span class="live-contrib-status">${c.status}</span>`;
+    contribList.appendChild(item);
+  });
+
+  /* ── Recommendations ── */
+  const recList = document.getElementById('liveRecList');
+  recList.innerHTML = '';
+  (data.recommendations || []).forEach((r, i) => {
+    const item = document.createElement('div');
+    item.className = 'live-rec-item';
+    item.style.animationDelay = `${i * 0.07}s`;
+    item.innerHTML = `<span class="live-rec-dot"></span><span>${r}</span>`;
+    recList.appendChild(item);
+  });
+
+  /* ── Show the live-results section ── */
+  const liveResults = document.getElementById('live-results');
+  liveResults.classList.add('active');
+
+  /* ── Scroll to it ── */
+  setTimeout(() => {
+    liveResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+
+  /* ── Animate score counter ── */
+  let counted = 0;
+  const scoreTimer = setInterval(() => {
+    counted += Math.ceil(pct / 40);
+    if (counted >= pct) { counted = pct; clearInterval(scoreTimer); }
+    scoreEl.textContent = counted + '%';
+  }, 35);
+
+  /* ── Animate bars after a short delay ── */
+  setTimeout(() => {
+    document.querySelectorAll('.live-contrib-bar').forEach(bar => {
+      bar.style.width = (bar.dataset.target || 0) + '%';
+    });
+  }, 400);
+
+  /* ── Update Hero Dashboard with real data ── */
+  updateHeroDashboard(data, payload);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UPDATE HERO DASHBOARD with real prediction data
+   ═══════════════════════════════════════════════════════════════ */
+function updateHeroDashboard(data, payload) {
+  const pct  = Math.round(data.risk_percentage);
+  const riskFill   = document.getElementById('riskFill');
+  const riskVal    = document.getElementById('riskVal');
+  const riskCircle = document.getElementById('riskCircle');
+  const hrVal      = document.getElementById('hrVal');
+  const bpVal      = document.getElementById('bpVal');
+  const aiStatus   = document.getElementById('aiStatus');
+
+  if (riskFill)   riskFill.style.width  = pct + '%';
+  if (riskCircle) riskCircle.style.strokeDashoffset = 138 - (138 * pct / 100);
+
+  // Counter animation for hero risk
+  let v = 0;
+  const iv = setInterval(() => {
+    v += 2;
+    if (v >= pct) { v = pct; clearInterval(iv); }
+    if (riskVal) riskVal.textContent = v + '%';
+  }, 25);
+
+  if (hrVal)    hrVal.textContent  = payload.thalach + ' bpm';
+  if (bpVal)    bpVal.textContent  = payload.trestbps + '/—';
+  if (aiStatus) aiStatus.textContent = 'Analysis complete ✓';
+}
+
+/* ── Reset / Retake ── */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('live-results').classList.remove('active');
+  // Reset fields
+  ['f_age','f_trestbps','f_chol','f_thalach','f_oldpeak'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error','valid'); }
+  });
+  ['f_sex','f_restecg','f_slope','f_ca','f_thal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error','valid'); }
+  });
+  document.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('selected'));
+  radioSelections.cp = null; radioSelections.fbs = null; radioSelections.exang = null;
+  document.querySelectorAll('.field-error').forEach(e => e.classList.remove('visible'));
+
+  // Reset checkboxes
+  ['dk_trestbps','dk_chol','dk_thalach'].forEach(id => {
+    const cb = document.getElementById(id);
+    if (cb) { cb.checked = false; }
+  });
+  ['dk_restecg','dk_oldpeak','dk_slope','dk_ca','dk_thal'].forEach(id => {
+    const cb = document.getElementById(id);
+    if (cb) { cb.checked = true; }
+  });
+  // Trigger state sync on checkboxes
+  checkboxMapping.forEach(({ cbId }) => {
+    const cb = document.getElementById(cbId);
+    if (cb) cb.dispatchEvent(new Event('change'));
+  });
+
+  openModal();
+  document.getElementById('cta').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
+
